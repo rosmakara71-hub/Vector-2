@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <title>វិញ្ញាសាប្រឡងតេស្តសមត្ថភាព៖ ផលគុណស្កាលែនៃពីរវ៉ិចទ័រ</title>
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    
+    <style>
+        :root { --primary: #2c3e50; --accent: #e67e22; --success: #27ae60; }
+        body { font-family: 'Khmer OS Battambang', sans-serif; background: #f4f7f6; padding: 20px; color: #333; line-height: 1.7; }
+        .quiz-container { max-width: 850px; margin: auto; background: #fff; padding: 35px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.08); }
+        h1 { text-align: center; color: var(--primary); margin-bottom: 30px; border-bottom: 3px solid var(--accent); padding-bottom: 15px; }
+        .student-info { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; background: #fdf2e9; padding: 20px; border-radius: 8px; border-left: 5px solid var(--accent); }
+        .student-info div { display: flex; flex-direction: column; }
+        .student-info label { font-weight: bold; margin-bottom: 5px; color: var(--primary); }
+        input[type="text"] { padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 1em; }
+        .question-box { margin-bottom: 30px; padding: 20px; border: 1px solid #e1e8ed; background: #fff; border-radius: 8px; }
+        .question-title { font-weight: bold; color: var(--primary); margin-bottom: 15px; font-size: 1.05em; }
+        .options { display: flex; flex-direction: column; gap: 10px; margin-left: 10px; }
+        .options label { cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 5px; border-radius: 4px; }
+        .options label:hover { background: #fdf2e9; }
+        .btn-submit { width: 100%; padding: 15px; background: var(--success); color: white; border: none; font-size: 1.2em; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-submit:hover { background: #219150; }
+        .feedback { margin-top: 15px; padding: 15px; display: none; border-radius: 6px; font-size: 0.95em; }
+        .correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .incorrect { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        #summary { text-align: center; margin-top: 30px; font-weight: bold; font-size: 1.4em; color: var(--primary); padding: 20px; background: #e8f8f5; border-radius: 8px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container">
+    <h1>📝 វិញ្ញាសាតេស្ត៖ ផលគុណស្កាលែនៃពីរវ៉ិចទ័រ (២៥ សំណួរថ្មី)</h1>
+    
+    <div class="student-info">
+        <div>
+            <label for="sName">ឈ្មោះសិស្ស៖</label>
+            <input type="text" id="sName" placeholder="វាយបញ្ចូលឈ្មោះនៅទីនេះ...">
+        </div>
+        <div>
+            <label for="sClass">ថ្នាក់រៀន៖</label>
+            <input type="text" id="sClass" placeholder="ឧទាហរណ៍៖ ១១អា">
+        </div>
+    </div>
+
+    <form id="quizForm"></form>
+    
+    <button type="button" class="btn-submit" onclick="evaluateQuiz()">បញ្ជូនវិញ្ញាសា និងពិនិត្យលទ្ធផល</button>
+    <div id="summary"></div>
+</div>
+
+<script>
+    // សំណួរថ្មីទាំង ២៥ អំពីផលគុណស្កាលែ
+    const questions = [
+        { q: "គណនាផលគុណស្កាលែ $\\vec{a} \\cdot \\vec{b}$ បើ $\\vec{a}=(2, 3)$ និង $\\vec{b}=(4, -1)$?", opt: ["$5$", "$11$", "$8$", "$-3$"], ans: "$5$", exp: "$\\vec{a} \\cdot \\vec{b} = (2)(4) + (3)(-1) = 8 - 3 = 5$" },
+        { q: "បើ $\\vec{u} \\cdot \\vec{v} = 0$ តើគេអាចសន្និដ្ឋានបានដូចម្តេចចំពោះវ៉ិចទ័រទាំងពីរ (មិនសូន្យ)?", opt: ["$\\vec{u}$ ស្របនឹង $\\vec{v}$", "$\\vec{u}$ កែងនឹង $\\vec{v}$", "$\\vec{u}$ ស្មើនឹង $\\vec{v}$", "$\\vec{u}$ មានទិសដៅផ្ទុយពី $\\vec{v}$"], ans: "$\\vec{u}$ កែងនឹង $\\vec{v}$", exp: "ផលគុណស្កាលែនៃពីរវ៉ិចទ័រមិនសូន្យស្មើ $0$ លុះត្រាតែមុំរវាងវ៉ិចទ័រទាំងពីរស្មើ $90^\\circ$ (កែងគ្នា)។" },
+        { q: "គណនាម៉ូឌុលនៃវ៉ិចទ័រ $\\vec{u}=(3, 4)$?", opt: ["$5$", "$7$", "$25$", "$\\sqrt{7}$"], ans: "$5$", exp: "||$\\vec{u}$|| $= \\sqrt{3^2 + 4^2} = \\sqrt{9 + 16} = \\sqrt{25} = 5$" },
+        { q: "រកតម្លៃ $m$ ដើម្បីឱ្យ $\\vec{a}=(m, 2)$ និង $\\vec{b}=(3, -6)$ កែងគ្នា?", opt: ["$4$", "$-4$", "$12$", "$0$"], ans: "$4$", exp: "កែងគ្នា $\\Rightarrow \\vec{a} \\cdot \\vec{b} = 0 \\Rightarrow 3m + 2(-6) = 0 \\Rightarrow 3m = 12 \\Rightarrow m = 4$" },
+        { q: "គណនា $\\vec{u} \\cdot \\vec{v}$ បើ ||$\\vec{u}$||$=3$, ||$\\vec{v}$||$=4$ និងមុំរវាងពួកគេគឺ $\\theta = 60^\\circ$?", opt: ["$6$", "$12$", "$6\\sqrt{3}$", "$3$"], ans: "$6$", exp: "$\\vec{u} \\cdot \\vec{v} = ||\\vec{u}|| \\cdot ||\\vec{v}|| \\cdot \\cos(60^\\circ) = 3 \\cdot 4 \\cdot \\frac{1}{2} = 6$" },
+        { q: "តើផលគុណស្កាលែ $\\vec{u} \\cdot \\vec{u}$ ស្មើនឹងអ្វី?", opt: ["$||\\vec{u}||^2$", "$||\\vec{u}||$", "$0$", "$2||\\vec{u}||$"], ans: "$||\\vec{u}||^2$", exp: "$\\vec{u} \\cdot \\vec{u} = ||\\vec{u}|| \\cdot ||\\vec{u}|| \\cdot \\cos(0^\\circ) = ||\\vec{u}||^2$" },
+        { q: "ក្នុងលំហ គេមាន $\\vec{a}=(1, 2, -1)$ និង $\\vec{b}=(3, 0, 2)$។ គណនា $\\vec{a} \\cdot \\vec{b}$?", opt: ["$1$", "$5$", "$3$", "$-2$"], ans: "$1$", exp: "$\\vec{a} \\cdot \\vec{b} = (1)(3) + (2)(0) + (-1)(2) = 3 + 0 - 2 = 1$" },
+        { q: "បើ $\\vec{u} \\cdot \\vec{v} < 0$ តើមុំរវាងវ៉ិចទ័រទាំងពីរជាមុំប្រភេទណា?", opt: ["មុំស្រួច", "មុំកែង", "មុំទាល", "មុំរាប"], ans: "មុំទាល", exp: "ដោយសារម៉ូឌុលតែងតែវិជ្ជមាន នាំឱ្យ $\\cos\\theta < 0$ ដែលបញ្ជាក់ថាមុំនោះស្ថិតក្នុងកាដ្រង់ទី២ (មុំទាល)។" },
+        { q: "គណនាផលគុណស្កាលែនៃវ៉ិចទ័រឯកតា $\\vec{i} \\cdot \\vec{j}$?", opt: ["$0$", "$1$", "$-1$", "មិនអាចកំណត់បាន"], ans: "$0$", exp: "វ៉ិចទ័រឯកតាគោល $\\vec{i}$ និង $\\vec{j}$ កែងគ្នាជានិច្ច ដូចនេះផលគុណស្កាលែស្មើ $0$។" },
+        { q: "គណនាផលគុណស្កាលែនៃវ៉ិចទ័រឯកតា $\\vec{i} \\cdot \\vec{i}$?", opt: ["$1$", "$0$", "$2$", "$\\vec{i}^2$"], ans: "$1$", exp: "$\\vec{i} \\cdot \\vec{i} = ||\\vec{i}||^2 = 1^2 = 1$" },
+        { q: "រកតម្លៃ $\\cos\\theta$ រវាងវ៉ិចទ័រ $\\vec{u}=(1, 2)$ និង $\\vec{v}=(2, 1)$?", opt: ["$\\frac{4}{5}$", "$\\frac{3}{5}$", "$1$", "$0$"], ans: "$\\frac{4}{5}$", exp: "$\\vec{u} \\cdot \\vec{v} = 4$ ហើយ $||\\vec{u}||=\\sqrt{5}, ||\\vec{v}||=\\sqrt{5} \\Rightarrow \\cos\\theta = \\frac{4}{\\sqrt{5}\\cdot\\sqrt{5}} = \\frac{4}{5}$" },
+        { q: "បើ $\\vec{u}=(-1, 3, 2)$ រកម៉ូឌុល $||\\vec{u}||$?", opt: ["$\\sqrt{14}$", "$14$", "$4$", "$\\sqrt{12}$"], ans: "$\\sqrt{14}$", exp: "$||\\vec{u}|| = \\sqrt{(-1)^2 + 3^2 + 2^2} = \\sqrt{1+9+4} = \\sqrt{14}$" },
+        { q: "តើលក្ខណៈប្រមាណវិធីណាខ្លះត្រូវចំពោះផលគុណស្កាលែ?", opt: ["លក្ខណៈត្រឡប់ និងបំបែក", "លក្ខណៈសកល", "លក្ខណៈមិនត្រឡប់", "គ្មានលក្ខណៈត្រូវទេ"], ans: "លក្ខណៈត្រឡប់ និងបំបែក", exp: "$\\vec{u}\\cdot\\vec{v} = \\vec{v}\\cdot\\vec{u}$ (ត្រឡប់) និង $\\vec{u}\\cdot(\\vec{v}+\\vec{w}) = \\vec{u}\\cdot\\vec{v} + \\vec{u}\\cdot\\vec{w}$ (បំបែក)" },
+        { q: "គណនា $(2\\vec{u}) \\cdot \\vec{v}$ បើដឹងថា $\\vec{u} \\cdot \\vec{v} = -3$?", opt: ["$-6$", "$6$", "$-1.5$", "$1$"], ans: "$-6$", exp: "$(2\\vec{u}) \\cdot \\vec{v} = 2(\\vec{u} \\cdot \\vec{v}) = 2(-3) = -6$" },
+        { q: "បើមុំរវាង $\\vec{u}$ និង $\\vec{v}$ គឺ $180^\\circ$ តើផលគុណស្កាលែរបស់វាស្មើនឹងអ្វី?", opt: ["$-||\\vec{u}|| \\cdot ||\\vec{v}||$", "$||\\vec{u}|| \\cdot ||\\vec{v}||$", "$0$", "$-1$"], ans: "$-||\\vec{u}|| \\cdot ||\\vec{v}||$", exp: "ដោយសារ $\\cos(180^\\circ) = -1$ នាំឱ្យផលគុណស្កាលែស្មើផ្ទុយនៃផលគុណម៉ូឌុល។" },
+        { q: "រកកូអរដោនេនៃវ៉ិចទ័រ $\\vec{AB}$ បើ $A(1, 2)$ និង $B(4, 6)$ រួចគណនាម៉ូឌុលរបស់វា?", opt: ["$\\vec{AB}=(3,4); ||\\vec{AB}||=5$", "$\\vec{AB}=(5,8); ||\\vec{AB}||=\\sqrt{89}$", "$\\vec{AB}=(3,4); ||\\vec{AB}||=7$", "$\\vec{AB}=(-3,-4); ||\\vec{AB}||=5$"], ans: "$\\vec{AB}=(3,4); ||\\vec{AB}||=5$", exp: "$\\vec{AB}=(4-1, 6-2)=(3,4) \\Rightarrow ||\\vec{AB}||=\\sqrt{3^2+4^2}=5$" },
+        { q: "បើ $\\vec{u}$ និង $\\vec{v}$ ជាពីរវ៉ិចទ័រស្របគ្នា និងមានទិសដៅដូចគ្នា តើមុំ $\\theta$ ស្មើនឹងប៉ុន្មាន?", opt: ["$0^\\circ$", "$90^\\circ$", "$180^\\circ$", "$45^\\circ$"], ans: "$0^\\circ$", exp: "វ៉ិចទ័រស្របគ្នា និងមានទិសដៅដូចគ្នា មិនបង្កើតមុំទេ ពោលគឺមុំស្មើ $0^\\circ$។" },
+        { q: "គណនាផលគុណស្កាលែ $(2\\vec{i} + 3\\vec{j}) \\cdot (4\\vec{i} - \\vec{j})$?", opt: ["$5$", "$8$", "$11$", "$-3$"], ans: "$5$", exp: "ស្មើនឹងប្រព័ន្ធកូអរដោនេ $(2,3) \\cdot (4,-1) = 8 - 3 = 5$" },
+        { q: "ក្នុងត្រីកោណ $ABC$ តាមទ្រឹស្តីបទកូស៊ីនុស (Al-Kashi) តើ $BC^2$ ស្មើនឹងអ្វី?", opt: ["$AB^2 + AC^2 - 2AB\\cdot AC\\cos A$", "$AB^2 + AC^2 + 2AB\\cdot AC\\cos A$", "$AB^2 - AC^2$", "$AB^2 + AC^2$"], ans: "$AB^2 + AC^2 - 2AB\\cdot AC\\cos A$", exp: "នេះជាទ្រឹស្តីបទកូស៊ីនុសដែលទាញចេញពីលក្ខណៈផលគុណស្កាលែនៃវ៉ិចទ័រ។" },
+        { q: "បើ $|\\vec{u} \\cdot \\vec{v}| = ||\\vec{u}|| \\cdot ||\\vec{v}||$ តើវ៉ិចទ័រទាំងពីរមានទំនាក់ទំនងគ្នាបែបណា?", opt: ["ស្របគ្នា", "កែងគ្នា", "ជាវ៉ិចទ័រសូន្យ", "កាត់គ្នាបង្កើតមុំ $45^\\circ$"], ans: "ស្របគ្នា", exp: "សមភាពនេះកើតឡើងលុះត្រាតែ $\\cos\\theta = \\pm 1$ មានន័យថា $\\theta = 0^\\circ$ ឬ $180^\\circ$ (វ៉ិចទ័រស្របគ្នា)។" },
+        { q: "គណនា $\\vec{a} \\cdot \\vec{b}$ បើ $\\vec{a} = 2\\vec{i} + 5\\vec{j}$ និង $\\vec{b} = -5\\vec{i} + 2\\vec{j}$?", opt: ["$0$", "$-20$", "$20$", "$10$"], ans: "$0$", exp: "$\\vec{a} \\cdot \\vec{b} = (2)(-5) + (5)(2) = -10 + 10 = 0$ (វ៉ិចទ័រទាំងពីរកែងគ្នា)" },
+        { q: "បើ $A, B, C$ ជាបីចំណុច។ តើកន្សោមវ៉ិចទ័រ $\\vec{AB} \\cdot \\vec{AC}$ ស្មើនឹងអ្វីតាមនិយមន័យស្រមោលកែង?", opt: ["$AB \\cdot AC'$ (ដែល $C'$ ជាស្រមោលកែងនៃ $C$ លើ $AB$)", "$AB \\cdot AC$", "$0$", "$AB + AC$"], ans: "$AB \\cdot AC'$ (ដែល $C'$ ជាស្រមោលកែងនៃ $C$ លើ $AB$)", exp: "ផលគុណស្កាលែស្មើនឹងផលគុណរវាងរង្វាស់ប្រវែងនៃវ៉ិចទ័រទីមួយ ជាមួយរង្វាស់ប្រវែងស្រមោលកែងនៃវ៉ិចទ័រទីពីរលើវ៉ិចទ័រទីមួយ។" },
+        { q: "រកតម្លៃ $x$ បើវ៉ិចទ័រ $\\vec{u}=(x, 3)$ មានម៉ូឌុលស្មើ $\\sqrt{13}$ និង $x > 0$?", opt: ["$2$", "$4$", "$3$", "$\\sqrt{10}$"], ans: "$2$", exp: "$||\\vec{u}||^2 = 13 \\Rightarrow x^2 + 3^2 = 13 \\Rightarrow x^2 = 4 \\Rightarrow x = 2$ (ព្រោះ $x>0$)" },
+        { q: "គណនាផលគុណស្កាលែ $\\vec{u} \\cdot \\vec{v}$ បើ $\\vec{u}=(1, -2, 3)$ និង $\\vec{v}=(5, 1, -1)$?", opt: ["$0$", "$5$", "$10$ ", "$-2$"], ans: "$0$", exp: "$\\vec{u} \\cdot \\vec{v} = (1)(5) + (-2)(1) + (3)(-1) = 5 - 2 - 3 = 0$" },
+        { q: "តើផលគុណស្កាលែនៃពីរវ៉ិចទ័រផ្តល់លទ្ធផលជាអ្វី?", opt: ["ចំនួនពិត (Scalar)", "វ៉ិចទ័រ (Vector)", "ម៉ាទ្រីស (Matrix)", "មុំ (Angle)"], ans: "ចំនួនពិត (Scalar)", exp: "ដូចឈ្មោះរបស់វាស្រាប់ ផលគុណស្កាលែ (Scalar product) តែងតែផ្តល់លទ្ធផលជាតំលៃលេខ ឬចំនួនពិត មិនមែនជាវ៉ិចទ័រទេ។" }
+    ];
+
+    // មុខងារសម្រាប់ Shuffle Array (Algorithm: Fisher-Yates)
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // ១. ធ្វើការ Shuffle លំដាប់លំហាត់ (Questions Shuffle)
+    const shuffledQuestions = shuffle([...questions]);
+
+    const form = document.getElementById('quizForm');
+    shuffledQuestions.forEach((item, i) => {
+        // ២. ធ្វើការ Shuffle លំដាប់ជម្រើសចម្លើយនៅក្នុងសំណួរនីមួយៗ (Options Shuffle)
+        let shuffledOptions = shuffle([...item.opt]);
+
+        let optHtml = shuffledOptions.map(o => `
+            <label>
+                <input type="radio" name="q${i}" value="${o}"> ${o}
+            </label>
+        `).join('');
+        
+        form.innerHTML += `
+            <div class="question-box">
+                <div class="question-title">សំណួរទី ${i+1}: ${item.q}</div>
+                <div class="options">${optHtml}</div>
+                <div id="r${i}" class="feedback"></div>
+            </div>
+        `;
+    });
+
+    // មុខងារកែពិន្ទុ និងបង្ហាញដំណោះស្រាយ
+    function evaluateQuiz() {
+        const name = document.getElementById('sName').value.trim();
+        const sClass = document.getElementById('sClass').value.trim();
+
+        if (!name || !sClass) {
+            alert("សូមបំពេញឈ្មោះ និងថ្នាក់រៀនរបស់សិស្សជាមុនសិន!");
+            return;
+        }
+
+        let score = 0;
+        shuffledQuestions.forEach((item, i) => {
+            const selected = document.querySelector(`input[name="q${i}"]:checked`);
+            const resBox = document.getElementById(`r${i}`);
+            resBox.style.display = "block";
+
+            if (selected && selected.value === item.ans) {
+                score++;
+                resBox.className = "feedback correct";
+                resBox.innerHTML = "✅ <b>ត្រឹមត្រូវ!</b> ដំណោះស្រាយ៖ " + item.exp;
+            } else {
+                resBox.className = "feedback incorrect";
+                resBox.innerHTML = "❌ <b>មិនត្រឹមត្រូវទេ!</b> ចម្លើយដែលត្រូវគឺ៖ " + item.ans + "<br>💡 <b>ការពន្យល់៖</b> " + item.exp;
+            }
+        });
+
+        const summaryBox = document.getElementById('summary');
+        summaryBox.style.display = "block";
+        summaryBox.innerHTML = `🎓 បេក្ខជន៖ ${name} | ថ្នាក់៖ ${sClass} <br> 📊 លទ្ធផលទទួលបាន៖ ${score} / ${shuffledQuestions.length} សំណួរ (ចំណាត់ថ្នាក់៖ ${Math.round((score/25)*100)}%)`;
+        
+        if (window.MathJax) {
+            MathJax.typesetPromise();
+        }
+        
+        summaryBox.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+</body>
+</html>
